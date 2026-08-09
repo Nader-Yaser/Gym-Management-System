@@ -1,0 +1,97 @@
+@model IEnumerable<GymManagement.ViewModels.MembershipPlans.MembershipPlanViewModel>
+@{
+    ViewData["Title"] = "Available Plans";
+}
+
+<div class="container-fluid py-4">
+    <div class="text-center mb-5">
+        <h2 class="text-white"><i class="fas fa-tags text-primary me-2"></i>Available Membership Plans</h2>
+        <p class="text-muted">Choose the plan that fits your fitness goals. Contact admin to subscribe.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        @foreach (var plan in Model)
+        {
+            var isPopular = plan.Name.Contains("Annual") && !plan.Name.Contains("VIP");
+            <div class="col-md-6 col-lg-4">
+                <div class="card bg-dark text-white shadow border-secondary h-100 position-relative @(isPopular ? "border-primary" : "")">
+                    @if (isPopular)
+                    {
+                        <div class="position-absolute top-0 start-50 translate-middle">
+                            <span class="badge bg-primary px-3 py-2 fs-6"><i class="fas fa-star me-1"></i>Popular</span>
+                        </div>
+                    }
+                    <div class="card-body text-center p-4 pt-5">
+                        <div class="mb-3">
+                            @if (plan.Name.Contains("VIP"))
+                            {
+                                <i class="fas fa-crown fa-3x text-warning"></i>
+                            }
+                            else if (plan.Name.Contains("Annual"))
+                            {
+                                <i class="fas fa-gem fa-3x text-primary"></i>
+                            }
+                            else if (plan.Name.Contains("Semi"))
+                            {
+                                <i class="fas fa-medal fa-3x text-info"></i>
+                            }
+                            else if (plan.Name.Contains("Quarterly"))
+                            {
+                                <i class="fas fa-award fa-3x text-success"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-dumbbell fa-3x text-secondary"></i>
+                            }
+                        </div>
+
+                        <h4 class="card-title mb-2">@plan.Name</h4>
+                        <p class="text-muted small mb-3">@plan.Description</p>
+
+                        <div class="mb-3">
+                            <span class="display-5 fw-bold text-primary">@plan.Price.ToString("C")</span>
+                        </div>
+
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="py-2 border-bottom border-secondary">
+                                <i class="fas fa-check text-success me-2"></i>
+                                <strong>@plan.DurationInDays</strong> days access
+                            </li>
+                            <li class="py-2 border-bottom border-secondary">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Full gym facilities
+                            </li>
+                            @if (plan.DurationInDays >= 90)
+                            {
+                                <li class="py-2 border-bottom border-secondary">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Locker included
+                                </li>
+                            }
+                            @if (plan.DurationInDays >= 365)
+                            {
+                                <li class="py-2 border-bottom border-secondary">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    All amenities
+                                </li>
+                            }
+                            @if (plan.Name.Contains("VIP"))
+                            {
+                                <li class="py-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Personal training sessions
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="d-grid">
+                            <span class="btn btn-outline-primary disabled">
+                                <i class="fas fa-phone me-1"></i>Contact Admin to Subscribe
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

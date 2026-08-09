@@ -1,0 +1,170 @@
+@model GymManagement.ViewModels.Dashboard.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-purple animate-in">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+            <div class="kpi-value">@Model.TotalActiveMembers</div>
+            <div class="kpi-label">Active Members</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-green animate-in">
+            <div class="kpi-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="kpi-value">@Model.ActiveSubscriptions</div>
+            <div class="kpi-label">Active Subscriptions</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-blue animate-in">
+            <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="kpi-value">$@Model.MonthlyRevenue.ToString("N0")</div>
+            <div class="kpi-label">Monthly Revenue</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-orange animate-in">
+            <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+            <div class="kpi-value">@Model.ExpiringSubscriptions</div>
+            <div class="kpi-label">Expiring Soon (7 days)</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Expiring Subscriptions Table -->
+    <div class="col-lg-8">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h5><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Expiring Subscriptions</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.ExpiringSubscriptionsList.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Plan</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sub in Model.ExpiringSubscriptionsList)
+                                {
+                                    <tr>
+                                        <td class="fw-600">@sub.MemberName</td>
+                                        <td>@sub.PlanName</td>
+                                        <td>@sub.EndDate.ToString("MMM dd, yyyy")</td>
+                                        <td><span class="badge-status badge-active">@sub.Status</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <h5>All Clear!</h5>
+                        <p>No subscriptions expiring in the next 7 days.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Trainer Distribution -->
+    <div class="col-lg-4">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h5><i class="fas fa-user-tie me-2"></i>Trainer Distribution</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.TrainerDistribution.Any())
+                {
+                    @foreach (var trainer in Model.TrainerDistribution)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-600">@trainer.Key</span>
+                            <span class="badge-status badge-active">@trainer.Value members</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 6px; background: var(--bg-secondary);">
+                            <div class="progress-bar" role="progressbar" style="width: @(Model.TotalActiveMembers > 0 ? (trainer.Value * 100 / Model.TotalActiveMembers) : 0)%; background: var(--accent-gradient);"></div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-user-tie"></i>
+                        <p>No trainer data available.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Subscriptions -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h5><i class="fas fa-history me-2"></i>Recent Subscriptions</h5>
+                <a asp-controller="Subscriptions" asp-action="Index" class="btn btn-sm btn-outline-light">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentSubscriptions.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Plan</th>
+                                    <th>Trainer</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Paid</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sub in Model.RecentSubscriptions)
+                                {
+                                    <tr>
+                                        <td class="fw-600">@sub.MemberName</td>
+                                        <td>@sub.PlanName</td>
+                                        <td>@(sub.TrainerName ?? "—")</td>
+                                        <td>@sub.StartDate.ToString("MMM dd")</td>
+                                        <td>@sub.EndDate.ToString("MMM dd")</td>
+                                        <td class="fw-600">$@sub.PricePaid.ToString("N2")</td>
+                                        <td>
+                                            <span class="badge-status badge-@sub.Status.ToLower()">@sub.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h5>No Subscriptions Yet</h5>
+                        <p>Create your first subscription to get started.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

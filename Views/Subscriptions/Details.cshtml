@@ -1,0 +1,79 @@
+@model GymManagement.ViewModels.Subscriptions.SubscriptionDetailsViewModel
+@{
+    ViewData["Title"] = "Subscription Details";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card bg-dark text-white shadow border-secondary">
+                <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Subscription Summary</h4>
+                    <div>
+                        @if (Model.Status == "Active")
+                        {
+                            <span class="badge bg-success fs-5 px-3 py-2">@Model.Status</span>
+                        }
+                        else if (Model.Status == "Expired")
+                        {
+                            <span class="badge bg-secondary fs-5 px-3 py-2">@Model.Status</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-5 px-3 py-2">@Model.Status</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-secondary bg-opacity-25 rounded border border-secondary h-100">
+                                <h5 class="text-primary border-bottom border-secondary pb-2 mb-3">Participant</h5>
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4 text-muted">Member</dt>
+                                    <dd class="col-sm-8 fw-bold fs-5">@Model.MemberName</dd>
+
+                                    <dt class="col-sm-4 text-muted">Trainer</dt>
+                                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.TrainerName) ? "None Assigned" : Model.TrainerName)</dd>
+                                </dl>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="p-3 bg-secondary bg-opacity-25 rounded border border-secondary h-100">
+                                <h5 class="text-primary border-bottom border-secondary pb-2 mb-3">Plan Details</h5>
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4 text-muted">Plan Name</dt>
+                                    <dd class="col-sm-8 fw-bold text-info">@Model.PlanName</dd>
+
+                                    <dt class="col-sm-4 text-muted">Duration</dt>
+                                    <dd class="col-sm-8">@Model.StartDate.ToShortDateString() - @Model.EndDate.ToShortDateString()</dd>
+
+                                    <dt class="col-sm-4 text-muted">Amount Paid</dt>
+                                    <dd class="col-sm-8 text-success fw-bold">@Model.PricePaid.ToString("C")</dd>
+                                    
+                                    <dt class="col-sm-4 text-muted">Payment Method</dt>
+                                    <dd class="col-sm-8">@Model.PaymentMethod</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary">
+                        <a asp-action="Index" class="btn btn-outline-light">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        @if (Model.Status == "Active")
+                        {
+                            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Cancel this subscription?');">
+                                    <i class="bi bi-x-circle"></i> Cancel Subscription
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

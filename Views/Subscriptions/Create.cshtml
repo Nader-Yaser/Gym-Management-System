@@ -1,0 +1,80 @@
+@model GymManagement.ViewModels.Subscriptions.SubscriptionCreateViewModel
+@{
+    ViewData["Title"] = "New Subscription";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card bg-dark text-white shadow border-secondary">
+                <div class="card-header border-secondary">
+                    <h3 class="card-title mb-0">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+
+                        <h5 class="text-primary mb-3 border-bottom border-secondary pb-2">Participant Details</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MemberId" class="form-label text-light"></label>
+                                <select asp-for="MemberId" asp-items="Model.Members" class="form-select bg-secondary text-white border-dark">
+                                    <option value="">-- Select Member --</option>
+                                </select>
+                                <span asp-validation-for="MemberId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TrainerId" class="form-label text-light"></label>
+                                <select asp-for="TrainerId" asp-items="Model.Trainers" class="form-select bg-secondary text-white border-dark">
+                                    <option value="">-- No Trainer --</option>
+                                </select>
+                                <span asp-validation-for="TrainerId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mb-3 border-bottom border-secondary pb-2">Plan & Duration</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MembershipPlanId" class="form-label text-light"></label>
+                                <select asp-for="MembershipPlanId" asp-items="Model.MembershipPlans" class="form-select bg-secondary text-white border-dark">
+                                    <option value="">-- Select Plan --</option>
+                                </select>
+                                <span asp-validation-for="MembershipPlanId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="StartDate" class="form-label text-light"></label>
+                                <input asp-for="StartDate" type="date" class="form-control bg-secondary text-white border-dark" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mb-3 border-bottom border-secondary pb-2">Payment Info</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PaymentMethod" class="form-label text-light"></label>
+                                <select asp-for="PaymentMethod" class="form-select bg-secondary text-white border-dark">
+                                    <option value="">-- Select Method --</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Credit Card">Credit Card</option>
+                                    <option value="Debit Card">Debit Card</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Online">Online</option>
+                                </select>
+                                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary">
+                            <a asp-action="Index" class="btn btn-outline-light">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4">Create Subscription</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GYM Pro</title>
+    <meta name="description" content="Professional Gym Management System — Manage members, trainers, subscriptions and more." />
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- FontAwesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div>
+                        <h5>GYM Pro</h5>
+                        <small>Management System</small>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <!-- ===== ADMIN NAVIGATION ===== -->
+                        <div class="nav-section-title">Main</div>
+                        <a asp-controller="Dashboard" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <div class="nav-section-title">Management</div>
+                        <a asp-controller="Members" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Members" ? "active" : "")">
+                            <i class="fas fa-users"></i>
+                            <span>Members</span>
+                        </a>
+                        <a asp-controller="Trainers" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Trainers" ? "active" : "")">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Trainers</span>
+                        </a>
+                        <a asp-controller="Subscriptions" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subscriptions" ? "active" : "")">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <span>Subscriptions</span>
+                        </a>
+
+                        <div class="nav-section-title">Settings</div>
+                        <a asp-controller="MembershipPlans" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MembershipPlans" ? "active" : "")">
+                            <i class="fas fa-tags"></i>
+                            <span>Membership Plans</span>
+                        </a>
+                    }
+                    else if (User.IsInRole("Member"))
+                    {
+                        <!-- ===== MEMBER NAVIGATION ===== -->
+                        <div class="nav-section-title">My Space</div>
+                        <a asp-controller="MemberPortal" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MemberPortal" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                            <i class="fas fa-home"></i>
+                            <span>My Dashboard</span>
+                        </a>
+                        <a asp-controller="MemberPortal" asp-action="Plans"
+                           class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Plans" ? "active" : "")">
+                            <i class="fas fa-tags"></i>
+                            <span>Available Plans</span>
+                        </a>
+
+                        <div class="nav-section-title">Account</div>
+                        <a asp-controller="MemberPortal" asp-action="EditProfile"
+                           class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "EditProfile" ? "active" : "")">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Edit Profile</span>
+                        </a>
+                    }
+                    else if (User.IsInRole("Trainer"))
+                    {
+                        <!-- ===== TRAINER NAVIGATION ===== -->
+                        <div class="nav-section-title">My Space</div>
+                        <a asp-controller="TrainerPortal" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TrainerPortal" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                            <i class="fas fa-home"></i>
+                            <span>My Dashboard</span>
+                        </a>
+
+                        <div class="nav-section-title">Account</div>
+                        <a asp-controller="TrainerPortal" asp-action="EditProfile"
+                           class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "EditProfile" ? "active" : "")">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Edit Profile</span>
+                        </a>
+                    }
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-user">
+                        <div class="user-avatar">
+                            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">@User.Identity?.Name</div>
+                            <div class="user-role">
+                                @if (User.IsInRole("Admin")) { <text>Administrator</text> }
+                                else if (User.IsInRole("Trainer")) { <text>Trainer</text> }
+                                else if (User.IsInRole("Member")) { <text>Member</text> }
+                            </div>
+                        </div>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <header class="content-header">
+                    <div>
+                        <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1>@ViewData["Title"]</h1>
+                        @if (ViewData["Breadcrumb"] != null)
+                        {
+                            <div class="breadcrumb">@ViewData["Breadcrumb"]</div>
+                        }
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        @if (ViewData["HeaderAction"] != null)
+                        {
+                            @Html.Raw(ViewData["HeaderAction"])
+                        }
+                    </div>
+                </header>
+
+                <div class="content-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

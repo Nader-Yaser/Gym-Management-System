@@ -1,0 +1,78 @@
+@model GymManagement.ViewModels.Auth.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_Layout";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo text-center mb-4">
+            <i class="bi bi-person-plus-fill fs-1 text-primary"></i>
+            <h2>Create Account</h2>
+            <p class="auth-subtitle text-muted">Join GYM Pro today</p>
+        </div>
+
+        <form asp-action="Register" asp-controller="Auth" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control bg-dark text-light border-secondary" placeholder="First Name" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control bg-dark text-light border-secondary" placeholder="Last Name" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-light"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control bg-dark text-light border-secondary" placeholder="name@example.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-light"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" class="form-control bg-dark text-light border-secondary" placeholder="Create a password" type="password" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-light"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="ConfirmPassword" class="form-control bg-dark text-light border-secondary" placeholder="Confirm password" type="password" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Role" class="form-label">Register as</label>
+                <select asp-for="Role" class="form-select bg-dark text-light border-secondary">
+                    <option value="Member" selected>🏋️ Member</option>
+                    <option value="Trainer">👨‍🏫 Trainer</option>
+                </select>
+                <small class="text-muted">Choose your account type</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">Register</button>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted">Already have an account? <a asp-action="Login" class="text-primary text-decoration-none">Sign in</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
