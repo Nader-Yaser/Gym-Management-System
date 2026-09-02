@@ -27,4 +27,10 @@ public class HomeController : Controller
         var plans = await _planService.GetActivePlansAsync();
         return View(plans);
     }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View("~/Views/Shared/Error.cshtml");
+    }
 }

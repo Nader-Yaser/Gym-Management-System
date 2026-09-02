@@ -33,5 +33,10 @@ public class Trainer
     [Display(Name = "Is Available")]
     public bool IsAvailable { get; set; } = true;
 
+    // Identity linking
+    [MaxLength(450)]
+    public string? ApplicationUserId { get; set; }
+    public virtual ApplicationUser? ApplicationUser { get; set; }
+
     public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 }

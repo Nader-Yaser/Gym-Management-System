@@ -102,7 +102,7 @@ public class AuthController : Controller
 
             await _userManager.AddToRoleAsync(user, role);
 
-            // Auto-create Member entity when registering as Member
+            // Auto-create business entity and link via FK
             if (role == "Member")
             {
                 var memberEntity = new Member
@@ -111,10 +111,32 @@ public class AuthController : Controller
                     LastName = model.LastName,
                     Email = model.Email,
                     JoinDate = DateTime.UtcNow,
-                    IsActive = true
+                    IsActive = true,
+                    ApplicationUserId = user.Id
                 };
                 _context.Members.Add(memberEntity);
                 await _context.SaveChangesAsync();
+
+                // Link back on the user side
+                user.MemberId = memberEntity.Id;
+                await _userManager.UpdateAsync(user);
+            }
+            else if (role == "Trainer")
+            {
+                var trainerEntity = new Trainer
+                {
+                    FullName = $"{model.FirstName} {model.LastName}",
+                    Email = model.Email,
+                    HireDate = DateTime.UtcNow,
+                    IsAvailable = true,
+                    ApplicationUserId = user.Id
+                };
+                _context.Trainers.Add(trainerEntity);
+                await _context.SaveChangesAsync();
+
+                // Link back on the user side
+                user.TrainerId = trainerEntity.Id;
+                await _userManager.UpdateAsync(user);
             }
 
             await _signInManager.SignInAsync(user, isPersistent: false);

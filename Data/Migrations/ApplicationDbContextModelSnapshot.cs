@@ -17,7 +17,7 @@ namespace GymManagement.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.29")
+                .HasAnnotation("ProductVersion", "8.0.30")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -55,6 +55,9 @@ namespace GymManagement.Data.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int?>("MemberId")
+                        .HasColumnType("int");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -74,6 +77,9 @@ namespace GymManagement.Data.Migrations
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TrainerId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -102,6 +108,10 @@ namespace GymManagement.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
@@ -140,6 +150,10 @@ namespace GymManagement.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique()
+                        .HasFilter("[ApplicationUserId] IS NOT NULL");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -234,6 +248,10 @@ namespace GymManagement.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -263,6 +281,10 @@ namespace GymManagement.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique()
+                        .HasFilter("[ApplicationUserId] IS NOT NULL");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -403,6 +425,16 @@ namespace GymManagement.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GymManagement.Entities.Member", b =>
+                {
+                    b.HasOne("GymManagement.Entities.ApplicationUser", "ApplicationUser")
+                        .WithOne("Member")
+                        .HasForeignKey("GymManagement.Entities.Member", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("GymManagement.Entities.Subscription", b =>
                 {
                     b.HasOne("GymManagement.Entities.Member", "Member")
@@ -427,6 +459,16 @@ namespace GymManagement.Data.Migrations
                     b.Navigation("MembershipPlan");
 
                     b.Navigation("Trainer");
+                });
+
+            modelBuilder.Entity("GymManagement.Entities.Trainer", b =>
+                {
+                    b.HasOne("GymManagement.Entities.ApplicationUser", "ApplicationUser")
+                        .WithOne("Trainer")
+                        .HasForeignKey("GymManagement.Entities.Trainer", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -478,6 +520,13 @@ namespace GymManagement.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GymManagement.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("Member");
+
+                    b.Navigation("Trainer");
                 });
 
             modelBuilder.Entity("GymManagement.Entities.Member", b =>

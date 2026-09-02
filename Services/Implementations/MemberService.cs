@@ -4,6 +4,7 @@ using GymManagement.Entities.Enums;
 using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.Members;
 using GymManagement.ViewModels.Subscriptions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Services.Implementations;
@@ -11,10 +12,22 @@ namespace GymManagement.Services.Implementations;
 public class MemberService : IMemberService
 {
     private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IEmailService _emailService;
+    private readonly ILogger<MemberService> _logger;
 
-    public MemberService(ApplicationDbContext context)
+    private const string DefaultPassword = "Welcome@123";
+
+    public MemberService(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IEmailService emailService,
+        ILogger<MemberService> logger)
     {
         _context = context;
+        _userManager = userManager;
+        _emailService = emailService;
+        _logger = logger;
     }
 
     public async Task<IEnumerable<MemberListViewModel>> GetAllAsync(string? searchTerm = null)
@@ -81,23 +94,84 @@ public class MemberService : IMemberService
         };
     }
 
-    public async Task CreateAsync(MemberCreateViewModel model)
+    public async Task<(bool Success, string Message)> CreateAsync(MemberCreateViewModel model)
     {
-        var member = new Member
+        try
         {
-            FirstName = model.FirstName,
-            LastName = model.LastName,
-            Email = model.Email,
-            PhoneNumber = model.PhoneNumber,
-            DateOfBirth = model.DateOfBirth ?? DateTime.UtcNow,
-            Gender = model.Gender,
-            EmergencyContact = model.EmergencyContact,
-            JoinDate = DateTime.UtcNow,
-            IsActive = true
-        };
+            // Check for duplicate email in Members table
+            if (await EmailExistsAsync(model.Email))
+            {
+                return (false, "This email address is already registered as a member.");
+            }
 
-        _context.Members.Add(member);
-        await _context.SaveChangesAsync();
+            // Check for duplicate email in Identity table
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            if (existingUser != null)
+            {
+                return (false, "This email address is already registered in the system.");
+            }
+
+            // Create the Member entity
+            var member = new Member
+            {
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber,
+                DateOfBirth = model.DateOfBirth ?? DateTime.UtcNow,
+                Gender = model.Gender,
+                EmergencyContact = model.EmergencyContact,
+                JoinDate = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            _context.Members.Add(member);
+            await _context.SaveChangesAsync();
+
+            // Create an Identity user with default password
+            var user = new ApplicationUser
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                MemberId = member.Id
+            };
+
+            var result = await _userManager.CreateAsync(user, DefaultPassword);
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, "Member");
+
+                // Link the member to the identity user
+                member.ApplicationUserId = user.Id;
+                _context.Members.Update(member);
+                await _context.SaveChangesAsync();
+
+                // Send welcome email
+                var fullName = $"{model.FirstName} {model.LastName}";
+                await _emailService.SendWelcomeEmailAsync(model.Email, fullName, DefaultPassword);
+
+                return (true, "Member created successfully. Login credentials have been sent to their email.");
+            }
+            else
+            {
+                // Identity user creation failed — log but member entity is already created
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                _logger.LogWarning("Failed to create Identity user for member {Email}: {Errors}", model.Email, errors);
+                return (true, $"Member created but Identity account could not be set up: {errors}");
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Database error creating member with email {Email}", model.Email);
+            return (false, "A database error occurred. The email may already be in use.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error creating member with email {Email}", model.Email);
+            return (false, "An unexpected error occurred while creating the member. Please try again.");
+        }
     }
 
     public async Task<MemberEditViewModel?> GetForEditAsync(int id)
@@ -151,5 +225,15 @@ public class MemberService : IMemberService
     public async Task<bool> ExistsAsync(int id)
     {
         return await _context.Members.AnyAsync(m => m.Id == id);
+    }
+
+    public async Task<bool> EmailExistsAsync(string email, int? excludeId = null)
+    {
+        var query = _context.Members.AsQueryable();
+        if (excludeId.HasValue)
+        {
+            query = query.Where(m => m.Id != excludeId.Value);
+        }
+        return await query.AnyAsync(m => m.Email.ToLower() == email.ToLower());
     }
 }

@@ -31,7 +31,10 @@ public class MemberPortalController : Controller
     public async Task<IActionResult> Index()
     {
         var member = await GetCurrentMemberAsync();
-        if (member == null) return RedirectToAction("Login", "Auth");
+        if (member == null)
+        {
+            return View("~/Views/Shared/NoProfile.cshtml", "Member");
+        }
 
         var now = DateTime.UtcNow;
 
@@ -91,7 +94,10 @@ public class MemberPortalController : Controller
     public async Task<IActionResult> EditProfile()
     {
         var member = await GetCurrentMemberAsync();
-        if (member == null) return RedirectToAction("Login", "Auth");
+        if (member == null)
+        {
+            return View("~/Views/Shared/NoProfile.cshtml", "Member");
+        }
 
         var model = new MemberEditProfileViewModel
         {
@@ -141,6 +147,27 @@ public class MemberPortalController : Controller
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return null;
 
-        return await _context.Members.FirstOrDefaultAsync(m => m.Email == user.Email);
+        // First try by FK (ApplicationUserId), then fallback to email
+        var member = await _context.Members
+            .FirstOrDefaultAsync(m => m.ApplicationUserId == user.Id);
+
+        if (member == null)
+        {
+            // Fallback: try email match (for legacy data before FK was added)
+            member = await _context.Members
+                .FirstOrDefaultAsync(m => m.Email == user.Email);
+
+            // If found by email, fix the FK link
+            if (member != null && string.IsNullOrEmpty(member.ApplicationUserId))
+            {
+                member.ApplicationUserId = user.Id;
+                user.MemberId = member.Id;
+                _context.Members.Update(member);
+                await _context.SaveChangesAsync();
+                await _userManager.UpdateAsync(user);
+            }
+        }
+
+        return member;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.ViewModels.Members;
 
@@ -18,6 +19,7 @@ public class MemberCreateViewModel
     [Required]
     [EmailAddress]
     [Display(Name = "Email Address")]
+    [Remote(action: "CheckEmail", controller: "Members", ErrorMessage = "This email address is already registered.")]
     public string Email { get; set; } = string.Empty;
 
     [Display(Name = "Phone Number")]

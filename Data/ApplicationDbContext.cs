@@ -28,6 +28,14 @@ namespace GymManagement.Data
                 entity.Property(e => e.PhoneNumber).HasMaxLength(20);
                 entity.Property(e => e.Gender).HasMaxLength(10);
                 entity.Property(e => e.EmergencyContact).HasMaxLength(100);
+
+                // Identity linking — optional 1-to-1
+                entity.Property(e => e.ApplicationUserId).HasMaxLength(450);
+                entity.HasIndex(e => e.ApplicationUserId).IsUnique().HasFilter("[ApplicationUserId] IS NOT NULL");
+                entity.HasOne(e => e.ApplicationUser)
+                    .WithOne(u => u.Member)
+                    .HasForeignKey<Member>(e => e.ApplicationUserId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // Trainer configuration
@@ -40,6 +48,14 @@ namespace GymManagement.Data
                 entity.Property(e => e.Email).IsRequired().HasMaxLength(100);
                 entity.HasIndex(e => e.Email).IsUnique();
                 entity.Property(e => e.Salary).HasPrecision(18, 2);
+
+                // Identity linking — optional 1-to-1
+                entity.Property(e => e.ApplicationUserId).HasMaxLength(450);
+                entity.HasIndex(e => e.ApplicationUserId).IsUnique().HasFilter("[ApplicationUserId] IS NOT NULL");
+                entity.HasOne(e => e.ApplicationUser)
+                    .WithOne(u => u.Trainer)
+                    .HasForeignKey<Trainer>(e => e.ApplicationUserId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // MembershipPlan configuration

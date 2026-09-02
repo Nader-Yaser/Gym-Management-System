@@ -28,8 +28,7 @@ public class TrainerPortalController : Controller
         var trainer = await GetCurrentTrainerAsync();
         if (trainer == null)
         {
-            TempData["Error"] = "No trainer profile found for your account. Please contact the administrator.";
-            return RedirectToAction("Login", "Auth");
+            return View("~/Views/Shared/NoProfile.cshtml", "Trainer");
         }
 
         var subscriptions = await _context.Subscriptions
@@ -72,7 +71,10 @@ public class TrainerPortalController : Controller
     public async Task<IActionResult> EditProfile()
     {
         var trainer = await GetCurrentTrainerAsync();
-        if (trainer == null) return RedirectToAction("Login", "Auth");
+        if (trainer == null)
+        {
+            return View("~/Views/Shared/NoProfile.cshtml", "Trainer");
+        }
 
         var model = new TrainerEditProfileViewModel
         {
@@ -110,6 +112,27 @@ public class TrainerPortalController : Controller
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return null;
 
-        return await _context.Trainers.FirstOrDefaultAsync(t => t.Email == user.Email);
+        // First try by FK (ApplicationUserId), then fallback to email
+        var trainer = await _context.Trainers
+            .FirstOrDefaultAsync(t => t.ApplicationUserId == user.Id);
+
+        if (trainer == null)
+        {
+            // Fallback: try email match (for legacy data before FK was added)
+            trainer = await _context.Trainers
+                .FirstOrDefaultAsync(t => t.Email == user.Email);
+
+            // If found by email, fix the FK link
+            if (trainer != null && string.IsNullOrEmpty(trainer.ApplicationUserId))
+            {
+                trainer.ApplicationUserId = user.Id;
+                user.TrainerId = trainer.Id;
+                _context.Trainers.Update(trainer);
+                await _context.SaveChangesAsync();
+                await _userManager.UpdateAsync(user);
+            }
+        }
+
+        return trainer;
     }
 }

@@ -7,6 +7,7 @@ using GymManagement.Data;
 using GymManagement.Entities;
 using GymManagement.Services.Interfaces;
 using GymManagement.Services.Implementations;
+using GymManagement.Middleware;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +70,7 @@ builder.Services.AddScoped<IMembershipPlanService, MembershipPlanService>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // ---- MVC ----
 builder.Services.AddControllersWithViews().AddJsonOptions(options =>
@@ -95,9 +97,12 @@ using (var scope = app.Services.CreateScope())
 }
 
 // ---- Middleware Pipeline ----
+
+// Global exception handling — must be first in pipeline
+app.UseGlobalExceptionHandling();
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 

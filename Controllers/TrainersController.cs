@@ -41,8 +41,15 @@ namespace GymManagement.Controllers
         public async Task<IActionResult> Create(TrainerCreateViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
-            await _trainerService.CreateAsync(model);
-            TempData["Success"] = "Trainer added successfully.";
+
+            var (success, message) = await _trainerService.CreateAsync(model);
+            if (!success)
+            {
+                TempData["Error"] = message;
+                return View(model);
+            }
+
+            TempData["Success"] = message;
             return RedirectToAction(nameof(Index));
         }
 
@@ -81,6 +88,18 @@ namespace GymManagement.Controllers
             await _trainerService.DeleteAsync(id);
             TempData["Success"] = "Trainer removed successfully.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // Remote validation endpoint for duplicate email check
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> CheckEmail(string email, int? id = null)
+        {
+            var exists = await _trainerService.EmailExistsAsync(email, id);
+            if (exists)
+                return Json("This email address is already registered.");
+
+            return Json(true);
         }
     }
 }
